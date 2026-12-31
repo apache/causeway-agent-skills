@@ -1,6 +1,6 @@
 # Reconcile upstream OpenSpec skills
 
-[Maintenance roadmap](../README.md) · Step 5a · Deferred
+[Maintenance roadmap](../README.md) · Step 5a · [CAUSEWAY-4089](https://issues.apache.org/jira/browse/CAUSEWAY-4089) · Deferred
 
 ## Why
 

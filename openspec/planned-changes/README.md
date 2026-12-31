@@ -1,9 +1,9 @@
 # Causeway agent skills maintenance
 
-[Shared skills and manual updates](../../README.md) · [CAUSEWAY-4088](https://issues.apache.org/jira/browse/CAUSEWAY-4088)
+[Shared skills and manual updates](../../README.md)
 
-The initial rollout is complete.
-This repository owns the remaining maintenance work.
+The initial rollout under [CAUSEWAY-4088](https://issues.apache.org/jira/browse/CAUSEWAY-4088) is complete.
+[CAUSEWAY-4089](https://issues.apache.org/jira/browse/CAUSEWAY-4089) tracks step 5a, including the upstream baseline, reconciliation tooling and the maintainer-only `$openspec-reconcile` skill.
 Both stages are deferred and can be proposed independently when needed.
 
 | Step | Plan | Outcome |
