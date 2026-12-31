@@ -2,8 +2,7 @@
 
 This repository is the shared source of OpenSpec skills and contribution standards for Apache Causeway projects.
 Maintainers review shared changes here and adopt them separately in each consumer.
-The first import establishes the source files only.
-Automated synchronisation and consumer adoption are separate steps.
+Use the [sync command](scripts/sync.sh) for a manual update in a consumer checkout.
 
 ## Consumer layout
 
@@ -24,6 +23,79 @@ Its `AGENTS.md` should identify the applicable build, test and documentation che
 For example, core can require Maven checks for affected modules while an image repository can specify a Docker smoke test.
 The shared workflow delegates those commands to the consumer.
 The issue keys and consumer examples in the standards illustrate Causeway practice.
+
+## Synchronise a consumer
+
+Maintainers need Bash, Git 2.31 or newer and Python 3.9 or newer with its standard library on macOS or Linux.
+Keep a local clone of this repository and update its local `main` deliberately.
+Only run one writer per checkout.
+From the root of a separate consumer Git checkout, preview the update.
+
+```sh
+tool="$HOME/repos/github/apache/causeway-agent-skills/scripts/sync.sh"
+"$tool"
+```
+
+Adjust the path or put the shared repository's `scripts/` directory on PATH and use `sync.sh`.
+The preview prints the full commit ID, target directory and planned changes, including new files.
+Review the source revision and changes before applying.
+For an exact repeat of the preview, substitute its full commit ID below.
+
+```sh
+"$tool" --revision FULL_COMMIT_ID --apply
+git status --short
+git diff -- .agents
+```
+
+Check new files separately because Git diff omits untracked content.
+Stage the managed files and lock together after review and open a consumer PR.
+The tool leaves staging, commits and publication to you.
+
+| Option | Behaviour |
+|---|---|
+| `--target PATH` | Defaults to the caller's current directory and accepts a relative or absolute worktree root. |
+| `--revision REV` | Defaults to the shared clone's local main branch, regardless of the current branch. Accepts a local branch, tag or full commit ID. |
+| `--apply` | Writes the planned changes. Without this flag the command only previews. |
+| `--harness claude` | Adds relative per-skill links for Claude Code and remembers this choice in the lock. |
+
+For example, `"$tool" --apply` applies the current local main revision, which might have advanced since preview.
+No automatic fetch or branch switch occurs.
+The script reads committed Git blobs, including nested resources, executable modes, LICENSE, NOTICE and the licences under `licenses/`.
+Successful previews, updates and unchanged runs exit zero.
+Conflicts and command failures exit 1 and invalid arguments exit 2.
+
+### Harness links
+
+Use the defaults for core and viewer.
+First adoption leaves existing harness files alone.
+To opt into Claude Code links, preview with `"$tool" --harness claude` and repeat with `--apply`.
+For example, `.claude/skills/openspec` points to `../../.agents/skills/openspec`.
+Subsequent updates maintain these links even when you omit the option.
+Unmanaged links are never adopted, even when their destinations match.
+
+### Lock, conflicts and recovery
+
+The deterministic JSON file `.agents/upstream.lock` records format version 1, the canonical source, resolved commit, sorted file paths, Git modes and SHA-256 hashes, plus the harness selection and literal link targets.
+The tool regenerates the previous inventory from the source commit before trusting ownership.
+Ensure both the old and new commits are available in the shared clone, fetching missing history there if necessary.
+
+On first adoption identical ordinary files stay in place.
+Reconcile differing files manually, preserve local additions under distinct names and resolve staged or unmerged changes on affected paths before retrying.
+Check unexpected links and case or Unicode aliases reported by the preview.
+Save any local changes before restoring a missing or changed managed file or lock from a known good consumer commit.
+There is no force option.
+
+To roll back a committed adoption, preview and apply the earlier source commit using `--revision`.
+Updates remove only unchanged, previously managed files and links.
+The lock is written last.
+On a write error the tool attempts to restore the originals and reports any incomplete recovery.
+A crash or concurrent edit can interrupt recovery.
+Inspect Git status, the previous lock and any remaining `.skills-sync-*` directory before restoring only the affected paths and retrying.
+
+### Offline tests
+
+From this repository run `python3 -B tests/test_sync.py -v`.
+The tests create temporary source and consumer repositories and require no network or live agent harness.
 
 ## Initial import
 
@@ -58,7 +130,7 @@ done
 1. Reproduce the problem in a disposable consumer with its own `AGENTS.md`.
 2. Branch from this repository's main branch and edit the affected skill, resource or standard.
    Keep Causeway customisations identifiable when refreshing upstream templates.
-3. Copy the two directories under the disposable consumer's `.agents/` and verify routing, references and the affected workflow.
+3. Test the committed branch with `scripts/sync.sh --revision BRANCH --target PATH --apply` in the disposable consumer and verify routing, references and the affected workflow.
    Confirm the consumer's local verification instructions remain intact.
 4. Open a pull request here with the reproduction, expected behaviour and checks performed.
    After review, offer the resulting revision to each consumer in a separate pull request.
