@@ -4,6 +4,8 @@ This repository is the shared source of OpenSpec skills and contribution standar
 Maintainers review shared changes here and adopt them separately in each consumer.
 Use the [sync command](scripts/sync.sh) for a manual update in a consumer checkout.
 
+See the [maintenance roadmap](openspec/planned-changes/README.md) for planned upstream reconciliation and downstream update PRs.
+
 ## Consumer layout
 
 A consuming repository commits ordinary files under its own `.agents/` directory.
